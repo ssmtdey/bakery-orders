@@ -52,7 +52,7 @@ public class CustomersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<CustomerResponse>> Create(CreateCustomerRequest request)
+    public async Task<ActionResult<CustomerResponse>> Create(CustomerRequest request)
     {
         var customer = new Customer
         {
@@ -72,5 +72,27 @@ public class CustomersController : ControllerBase
             Handle: customer.Handle,
             Phone: customer.Phone
         ));
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<CustomerResponse>> Update(int id, CustomerRequest request)
+    {
+        var customer = await _db.Customers.FindAsync(id);
+        if (customer is null) return NotFound();
+
+        customer.Name = request.Name;
+        customer.Channel = request.Channel!.Value;
+        customer.Handle = request.Handle;
+        customer.Phone = request.Phone;
+
+        await _db.SaveChangesAsync();
+
+        return new CustomerResponse(
+            Id: customer.Id,
+            Name: customer.Name,
+            Channel: customer.Channel,
+            Handle: customer.Handle,
+            Phone: customer.Phone
+        );
     }
 }
