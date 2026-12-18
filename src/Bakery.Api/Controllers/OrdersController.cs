@@ -155,13 +155,20 @@ public class OrdersController : ControllerBase
         .FirstOrDefaultAsync(o => o.Id == id);
 
     [HttpGet]
-    public async Task<ActionResult<List<OrderResponse>>> GetAll()
+    public async Task<ActionResult<List<OrderResponse>>> GetAll([FromQuery] OrderStatus? status)
     {
-        var orders = await _db.Orders
+        IQueryable<Order> query = _db.Orders            
             .Include(o => o.Customer)
             .Include(o => o.Lines).ThenInclude(l => l.SizeOption)
             .Include(o => o.Lines).ThenInclude(l => l.Fillings)
-            .Include(o => o.Lines).ThenInclude(l => l.Extras).ThenInclude(e => e.ExtraType)
+            .Include(o => o.Lines).ThenInclude(l => l.Extras).ThenInclude(e => e.ExtraType);
+
+        if (status is not null)
+        {
+            query = query.Where(o => o.Status == status);
+        }
+
+        var orders = await query
             .OrderBy(o => o.PickupDate).ThenBy(o => o.PickupTime)
             .ToListAsync();
 
