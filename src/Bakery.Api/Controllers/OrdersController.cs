@@ -80,7 +80,7 @@ public class OrdersController : ControllerBase
                     {
                         ExtraTypeId = e.ExtraTypeId,
                         Quantity = e.Quantity,
-                        UnitPricePence = 0
+                        UnitPricePence = extraTypes.First(t => t.Id == e.ExtraTypeId).DefaultPricePence ?? 0
                     }).ToList()
                 };
             }).ToList()
