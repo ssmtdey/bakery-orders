@@ -155,7 +155,7 @@ public class OrdersController : ControllerBase
         .FirstOrDefaultAsync(o => o.Id == id);
 
     [HttpGet]
-    public async Task<ActionResult<List<OrderResponse>>> GetAll([FromQuery] OrderStatus? status)
+    public async Task<ActionResult<List<OrderResponse>>> GetAll([FromQuery] OrderStatus? status, [FromQuery] DateOnly? pickupFrom, [FromQuery] DateOnly? pickupTo)
     {
         IQueryable<Order> query = _db.Orders            
             .Include(o => o.Customer)
@@ -166,6 +166,16 @@ public class OrdersController : ControllerBase
         if (status is not null)
         {
             query = query.Where(o => o.Status == status);
+        }
+
+        if (pickupFrom is not null)
+        {
+            query = query.Where(o => o.PickupDate >= pickupFrom);
+        }
+
+        if (pickupTo is not null)
+        {
+            query = query.Where(o => o.PickupDate <= pickupTo);
         }
 
         var orders = await query
